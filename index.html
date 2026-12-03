@@ -1,0 +1,472 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A simple shared expense manager for groups, trips and roommates.">
+
+    <title>Splitwisem — Shared Expenses</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+    <link rel="stylesheet" href="/src/styles.css">
+
+    <script type="module" src="/src/main.js"></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <a class="brand" href="#">
+            <img vite-ignore src="/.netlify/images?url=/splitwisem-icon.png&amp;w=96&amp;fm=webp"
+                 width="38" height="38"
+                 alt="Splitwisem"
+                 class="app-logo">
+            <span>Splitwisem</span>
+        </a>
+
+        <div id="user-area" class="user-area"></div>
+    </header>
+
+    <main class="shell">
+
+        <!-- Login and Signup -->
+        <section id="auth-view" class="auth-layout">
+
+            <div class="hero">
+                <p class="eyebrow">FEWER SUMS. MORE MEMORIES.</p>
+
+                <h1>Good times shouldn't end in awkward math.</h1>
+
+                <p>
+                    Track shared expenses, see who owes what,
+                    and settle up in fewer payments.
+                </p>
+
+                <div class="hero-note">
+                    Made for roommates, friends and trips.
+                </div>
+            </div>
+
+            <div class="panel auth-panel">
+
+                <div class="tabs">
+                    <button class="tab active" data-auth="login">
+                        Log in
+                    </button>
+
+                    <button class="tab" data-auth="signup">
+                        Create account
+                    </button>
+                </div>
+
+                <form id="auth-form">
+
+                    <h2 id="auth-title">Welcome back</h2>
+
+                    <label>
+                        Email
+                        <input id="auth-email"
+                               type="email"
+                               required
+                               autocomplete="email"
+                               placeholder="you@example.com">
+                    </label>
+
+                    <label>
+                        Password
+                        <input id="auth-password"
+                               type="password"
+                               required
+                               minlength="6"
+                               autocomplete="current-password"
+                               placeholder="At least 6 characters">
+                    </label>
+
+                    <button class="btn primary full"
+                            type="submit"
+                            id="auth-submit">
+                        Log in
+                    </button>
+
+                    <p id="auth-message"
+                       class="message"
+                       aria-live="polite"></p>
+
+                </form>
+            </div>
+        </section>
+
+
+        <!-- Main Dashboard -->
+        <section id="app-view" hidden>
+
+            <div class="welcome-row">
+
+                <div>
+                    <p class="eyebrow">YOUR OVERVIEW</p>
+
+                    <h1>Expense dashboard</h1>
+
+                    <p class="muted">
+                        Keep every shared expense in one place.
+                    </p>
+                </div>
+
+                <div>
+                    <button class="btn secondary" id="export-csv-btn">
+                        ↓ Export CSV
+                    </button>
+
+                    <button class="btn primary" id="new-group-btn">
+                        ＋ New group
+                    </button>
+                </div>
+
+            </div>
+
+
+            <!-- Summary Cards -->
+            <div class="summary-grid">
+
+                <article class="summary-card">
+                    <span>Total group spending</span>
+                    <strong id="total-spending">PKR 0.00</strong>
+                </article>
+
+                <article class="summary-card">
+                    <span>You are owed</span>
+                    <strong class="positive" id="you-are-owed">
+                        PKR 0.00
+                    </strong>
+                </article>
+
+                <article class="summary-card">
+                    <span>You owe</span>
+                    <strong class="negative" id="you-owe">
+                        PKR 0.00
+                    </strong>
+                </article>
+
+            </div>
+
+
+            <!-- Spending Charts -->
+            <section class="charts-section">
+
+                <div class="section-heading">
+                    <h2>Spending Analytics</h2>
+
+                    <p class="muted">
+                        Understand where your group's money goes.
+                    </p>
+                </div>
+
+                <div class="charts-grid">
+
+                    <!-- Category Chart -->
+                    <div class="panel chart-card">
+
+                        <h3>Spending by Category</h3>
+
+                        <div class="chart-container">
+                            <canvas id="category-chart"></canvas>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Monthly Chart -->
+                    <div class="panel chart-card">
+
+                        <h3>Monthly Spending</h3>
+
+                        <div class="chart-container">
+                            <canvas id="monthly-chart"></canvas>
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- Groups and Details -->
+            <div class="content-grid">
+
+                <aside class="panel groups-panel">
+
+                    <div class="section-heading">
+                        <h2>Your groups</h2>
+
+                        <span id="group-count" class="count">
+                            0
+                        </span>
+                    </div>
+
+                    <div id="groups-list" class="groups-list">
+                        <p class="muted">Loading groups...</p>
+                    </div>
+
+                </aside>
+
+
+                <section class="panel detail-panel" id="group-detail">
+
+                    <div class="empty-state">
+
+                        <div class="empty-icon">↗</div>
+
+                        <h2>Select a group</h2>
+
+                        <p>
+                            Create a group or select one to view
+                            expenses and balances.
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Create Group Dialog -->
+    <dialog id="group-dialog" class="modal">
+
+        <form method="dialog" id="group-form">
+
+            <div class="modal-head">
+
+                <h2>Create a group</h2>
+
+                <button class="icon-btn"
+                        type="button"
+                        data-close-dialog
+                        aria-label="Close">
+                    ×
+                </button>
+
+            </div>
+
+            <label>
+                Group name
+                <input id="group-name"
+                       maxlength="60"
+                       required
+                       placeholder="e.g. Hostel Room 12">
+            </label>
+
+            <label>
+                Description (optional)
+                <input id="group-description"
+                       maxlength="120"
+                       placeholder="Monthly shared expenses">
+            </label>
+
+            <div class="modal-actions">
+
+                <button class="btn secondary" type="button" data-close-dialog>
+                    Cancel
+                </button>
+
+                <button class="btn primary" type="submit">
+                    Create group
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- Add Expense Dialog -->
+    <dialog id="expense-dialog" class="modal">
+
+        <form method="dialog" id="expense-form">
+
+            <div class="modal-head">
+
+                <h2 id="expense-dialog-title">Add an expense</h2>
+
+                <button class="icon-btn"
+                        type="button"
+                        data-close-dialog
+                        aria-label="Close">
+                    ×
+                </button>
+
+            </div>
+
+            <input id="expense-id" type="hidden">
+
+            <label>
+                Description
+                <input id="expense-description"
+                       required
+                       maxlength="100"
+                       placeholder="e.g. Groceries">
+            </label>
+
+            <div class="form-row">
+
+                <label>
+                    Amount (PKR)
+                    <input id="expense-amount"
+                           type="number"
+                           min="0.01"
+                           step="0.01"
+                           required
+                           placeholder="0.00">
+                </label>
+
+                <label>
+                    Date
+                    <input id="expense-date"
+                           type="date"
+                           required>
+                </label>
+
+            </div>
+
+            <div class="form-row">
+
+                <label>
+                    Category
+                    <select id="expense-category">
+                        <option>Food</option>
+                        <option>Rent</option>
+                        <option>Transport</option>
+                        <option>Utilities</option>
+                        <option>Shopping</option>
+                        <option>Entertainment</option>
+                        <option>Other</option>
+                    </select>
+                </label>
+
+                <label>
+                    Paid by
+                    <select id="expense-payer" required></select>
+                </label>
+
+            </div>
+
+            <label>Split between</label>
+
+            <div id="split-members" class="member-checks"></div>
+
+            <label>
+                Split type
+                <select id="split-type">
+                    <option value="equal">Equally</option>
+                    <option value="custom">Custom exact amounts</option>
+                </select>
+            </label>
+
+            <div id="custom-splits" class="custom-splits" hidden></div>
+
+            <p id="expense-message"
+               class="message"
+               aria-live="polite"></p>
+
+            <div class="modal-actions">
+
+                <button class="btn secondary" type="button" data-close-dialog>
+                    Cancel
+                </button>
+
+                <button class="btn primary" type="submit">
+                    Save expense
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- Settlement Dialog -->
+    <dialog id="settle-dialog" class="modal">
+
+        <form method="dialog" id="settle-form">
+
+            <div class="modal-head">
+
+                <h2>Record a payment</h2>
+
+                <button class="icon-btn"
+                        type="button"
+                        data-close-dialog
+                        aria-label="Close">
+                    ×
+                </button>
+
+            </div>
+
+            <label>
+                Paid by
+                <select id="settle-from" required></select>
+            </label>
+
+            <label>
+                Paid to
+                <select id="settle-to" required></select>
+            </label>
+
+            <label>
+                Amount (PKR)
+                <input id="settle-amount"
+                       type="number"
+                       min="0.01"
+                       step="0.01"
+                       required>
+            </label>
+
+            <label>
+                Date
+                <input id="settle-date"
+                       type="date"
+                       required>
+            </label>
+
+            <p id="settle-message"
+               class="message"
+               aria-live="polite"></p>
+
+            <div class="modal-actions">
+
+                <button class="btn secondary" type="button" data-close-dialog>
+                    Cancel
+                </button>
+
+                <button class="btn primary" type="submit">
+                    Record payment
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- Toast Message -->
+    <div id="toast"
+         class="toast"
+         role="status"
+         aria-live="polite"></div>
+
+
+    <!-- Footer -->
+    <footer>
+        Splitwisem · Shared expenses, made simple
+    </footer>
+
+</body>
+</html>
